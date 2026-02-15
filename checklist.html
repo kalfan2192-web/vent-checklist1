@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Чек-лист проверки приточной вентиляционной установки</title>
+    <style>
+        @page { size: A4 portrait; margin: 10mm; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 9pt; line-height: 1.3; color: #333; }
+        .page { width: 190mm; min-height: 277mm; padding: 8mm; margin: 0 auto; page-break-after: always; position: relative; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .page-content { background: white; border-radius: 15px; padding: 15px; min-height: 260mm; position: relative; }
+        .page:last-child { page-break-after: avoid; }
+        .header { text-align: center; border-bottom: 3px solid #667eea; padding-bottom: 10px; margin-bottom: 15px; }
+        .header h1 { font-size: 16pt; margin-bottom: 5px; color: #1e3c72; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .header p { font-size: 11pt; color: #666; }
+        .page-number { position: absolute; bottom: 10px; right: 20px; font-size: 10pt; color: #667eea; font-weight: bold; }
+        .section { margin-bottom: 10px; page-break-inside: avoid; }
+        .section-title { font-size: 11pt; font-weight: bold; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 6px 10px; margin-bottom: 8px; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+        .info-item { display: flex; flex-direction: column; }
+        .info-item label { font-weight: 600; font-size: 8pt; margin-bottom: 2px; color: #1e3c72; }
+        .info-item input { border: 2px solid #e0e0e0; padding: 4px; border-radius: 4px; font-size: 9pt; }
+        .info-item input:focus { outline: none; border-color: #667eea; }
+        .info-item .hint { font-size: 7pt; color: #888; margin-top: 1px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 8pt; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border-radius: 6px; overflow: hidden; }
+        th { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 6px; text-align: left; font-weight: 600; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        td { padding: 5px 6px; border-bottom: 1px solid #e0e0e0; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        
+        /* Стили для iOS - исправленные */
+        .checkbox { 
+            width: 20px; 
+            height: 20px; 
+            border: 2px solid #667eea; 
+            border-radius: 3px; 
+            display: inline-block; 
+            vertical-align: middle; 
+            margin-right: 4px; 
+            cursor: pointer; 
+            position: relative; 
+            background: white;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .checkbox:hover { border-color: #764ba2; }
+        .checkbox.checked { background: #667eea; border-color: #667eea; }
+        .checkbox.checked::after { content: '✓'; color: white; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 12px; font-weight: bold; }
+        
+        .radio { 
+            width: 20px; 
+            height: 20px; 
+            border: 2px solid #667eea; 
+            border-radius: 50%; 
+            display: inline-block; 
+            vertical-align: middle; 
+            margin-right: 4px; 
+            cursor: pointer; 
+            position: relative; 
+            background: white;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .radio:hover { border-color: #764ba2; }
+        .radio.checked { background: #667eea; border-color: #667eea; }
+        .radio.checked::after { content: ''; width: 6px; height: 6px; background: white; border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .field-row { display: flex; margin-bottom: 4px; align-items: center; }
+        .field-row label { font-weight: 600; width: 50%; font-size: 8pt; color: #333; }
+        .field-row input[type="text"] { border: 2px solid #e0e0e0; padding: 3px; width: 50%; border-radius: 3px; }
+        .text-block { border: 2px solid #e0e0e0; border-radius: 6px; min-height: 35px; padding: 6px; margin-top: 3px; background: #fafafa; }
+        .warning-box { background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%); border: 2px solid #ffc107; border-radius: 6px; padding: 8px; margin: 8px 0; font-size: 8pt; }
+        .warning-box strong { color: #856404; font-size: 9pt; }
+        .calorifier-block { background: #f8f9fa; border-radius: 8px; padding: 10px; margin-bottom: 8px; border-left: 4px solid #667eea; }
+        .calorifier-block h4 { color: #1e3c72; margin-bottom: 6px; font-size: 10pt; }
+        .compact-table td { padding: 4px; }
+        .signature-area { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .signature-box { background: #f8f9fa; border-radius: 6px; padding: 10px; border: 2px dashed #adb5bd; }
+        .signature-line { border-bottom: 2px solid #495057; height: 25px; margin: 4px 0; }
+        .sub-section { background: white; border-radius: 6px; padding: 8px; margin: 6px 0; border: 1px solid #e0e0e0; }
+        .sub-section-title { font-weight: bold; color: #667eea; margin-bottom: 6px; font-size: 9pt; }
+        .small-hint { font-size: 7pt; color: #666; margin-top: 2px; margin-left: 50%; }
+        .reset-btn { position: fixed; bottom: 20px; left: 20px; background: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 10pt; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 1000; }
+        .reset-btn:hover { background: #c82333; }
+        .submit-btn { position: fixed; bottom: 20px; right: 20px; background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 10pt; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 1000; }
+        .submit-btn:hover { background: #218838; }
+        .submit-btn:disabled { background: #6c757d; cursor: not-allowed; }
+        .status-message { position: fixed; top: 20px; right: 20px; padding: 15px 20px; border-radius: 8px; font-weight: bold; z-index: 2000; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .status-success { background: #d4edda; color: #155724; border: 2px solid #c3e6cb; }
+        .status-error { background: #f8d7da; color: #721c24; border: 2px solid #f5c6cb; }
+        @media print { body { background: white; } .page { width: 100%; padding: 0; margin: 0; background: white; } .page-content { border-radius: 0; } .reset-btn, .submit-btn, .status-message { display: none; } .checkbox, .radio, .section-title, th { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .header h1 { color: #1e3c72 !important; } }
+    </style>
+</head>
+<body>
+    <div id="statusMessage" class="status-message"></div>
+    <button class="reset-btn" onclick="resetForm()">🔄 Сбросить все галочки</button>
+    <button type="button" onclick="saveChecklist()" class="submit-btn" id="saveBtn">💾 Сохранить на Диск</button>
+
+    <form id="checklist-form" onsubmit="return false;">
+        <!-- Страница 1 -->
+        <div class="page">
+            <div class="page-content">
+                <div class="header">
+                    <h1>ЧЕК-ЛИСТ ТЕХНИЧЕСКОЙ ПРОВЕРКИ</h1>
+                    <p>Приточная и приточно-вытяжная вентиляционная установка</p>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">ИНФОРМАЦИЯ ОБ ОБЪЕКТЕ</div>
+                    <div class="info-grid">
+                        <div class="info-item" style="grid-column: span 2;">
+                            <label>Наименование объекта *</label>
+                            <input type="text" id="objectName" required>
+                            <div class="hint">Название здания/сооружения (обязательно)</div>
+                        </div>
+                        <div class="info-item" style="grid-column: span 2;">
+                            <label>Адрес объекта</label>
+                            <input type="text" id="objectAddress">
+                            <div class="hint">Полный адрес расположения</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Номер машины / ID</label>
+                            <input type="text" id="machineId">
+                            <div class="hint">Инвентарный номер</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Модель / Производитель</label>
+                            <input type="text" id="model">
+                            <div class="hint">Например: Systemair, Wolf</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Год ввода в эксплуатацию</label>
+                            <input type="text" id="year">
+                            <div class="hint">Год монтажа</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Производительность, м³/ч</label>
+                            <input type="text" id="capacity">
+                            <div class="hint">Макс. расход воздуха</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Место установки</label>
+                            <input type="text" id="location">
+                            <div class="hint">Крыша, ЦО, техпомещение</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Дата проверки</label>
+                            <input type="text" id="checkDate">
+                            <div class="hint">ДД.ММ.ГГГГ</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Исполнитель</label>
+                            <input type="text" id="executor">
+                            <div class="hint">ФИО полностью</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Номер договора/акта</label>
+                            <input type="text" id="contractNumber">
+                            <div class="hint">Номер документа</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">ФИЛЬТРЫ</div>
+                    <table class="compact-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 8%">№</th>
+                                <th style="width: 22%">Класс</th>
+                                <th style="width: 35%">Размеры (Ш×В×Г), мм</th>
+                                <th style="width: 20%">Дата установки</th>
+                                <th style="width: 15%">Замена</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td><input type="text" id="filter1_class" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                                <td><input type="text" id="filter1_size" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                                <td><input type="text" id="filter1_date" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                                <td style="text-align: center;"><span class="checkbox" id="filter1_replace" onclick="toggleCheckbox(this)"></span></td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td><input type="text" id="filter2_class" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                                <td><input type="text" id="filter2_size" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                                <td><input type="text" id="filter2_date" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                                <td style="text-align: center;"><span class="checkbox" id="filter2_replace" onclick="toggleCheckbox(this)"></span></td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td><input type="text" id="filter3_class" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                                <td><input type="text" id="filter3_size" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                                <td><input type="text" id="filter3_date" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                                <td style="text-align: center;"><span class="checkbox" id="filter3_replace" onclick="toggleCheckbox(this)"></span></td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td><input type="text" id="filter4_class" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                                <td><input type="text" id="filter4_size" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                                <td><input type="text" id="filter4_date" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                                <td style="text-align: center;"><span class="checkbox" id="filter4_replace" onclick="toggleCheckbox(this)"></span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">ВЕНТИЛЯТОРЫ</div>
+                    <div class="two-col">
+                        <div class="sub-section">
+                            <div class="sub-section-title">ПРИТОЧНЫЙ ВЕНТИЛЯТОР</div>
+                            <div class="field-row">
+                                <label>Вид привода:</label>
+                                <span class="radio" id="pritochny_privod_remen" onclick="toggleRadio(this, 'pritochny-privod')"></span> Ременной 
+                                <span class="radio" id="pritochny_privod_pryamoy" onclick="toggleRadio(this, 'pritochny-privod')" style="margin-left: 3px;"></span> Прямой
+                            </div>
+                            
+                            <div style="margin: 3px 0; padding-left: 8px; border-left: 2px solid #667eea;">
+                                <em style="font-size: 7pt; color: #666;">Если ременной:</em>
+                                <div class="field-row" style="margin-top: 2px;">
+                                    <label>Количество ремней:</label>
+                                    <input type="text" id="pritochny_belt_count">
+                                </div>
+                                <div class="field-row">
+                                    <label>Длина ремня:</label>
+                                    <input type="text" id="pritochny_belt_length">
+                                </div>
+                                <div class="field-row">
+                                    <label>Замена ремня:</label>
+                                    <span class="checkbox" id="pritochny_belt_replace_yes" onclick="toggleCheckbox(this)"></span> Да 
+                                    <span class="checkbox" id="pritochny_belt_replace_no" onclick="toggleCheckbox(this)" style="margin-left: 3px;"></span> Нет
+                                </div>
+                            </div>
+                            
+                            <div style="margin: 3px 0; padding-left: 8px; border-left: 2px solid #764ba2;">
+                                <em style="font-size: 7pt; color: #666;">Если прямой:</em>
+                                <div class="field-row" style="margin-top: 2px;">
+                                    <label>Кол-во подшипников:</label>
+                                    <input type="text" id="pritochny_bearing_count">
+                                </div>
+                                <div class="field-row">
+                                    <label>Тип подшипников:</label>
+                                    <input type="text" id="pritochny_bearing_type">
+                                </div>
+                                <div class="field-row">
+                                    <label>Размер подшипника:</label>
+                                    <input type="text" id="pritochny_bearing_size">
+                                </div>
+                                <div class="field-row">
+                                    <label>Посторонние звуки:</label>
+                                    <span class="checkbox" id="pritochny_noise_yes" onclick="toggleCheckbox(this)"></span> Да 
+                                    <span class="checkbox" id="pritochny_noise_no" onclick="toggleCheckbox(this)" style="margin-left: 3px;"></span> Нет
+                                </div>
+                                <div class="field-row">
+                                    <label>Биение:</label>
+                                    <span class="checkbox" id="pritochny_vibration_yes" onclick="toggleCheckbox(this)"></span> Да 
+                                    <span class="checkbox" id="pritochny_vibration_no" onclick="toggleCheckbox(this)" style="margin-left: 3px;"></span> Нет
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="sub-section">
+                            <div class="sub-section-title">ВЫТЯЖНОЙ ВЕНТИЛЯТОР</div>
+                            <div class="field-row">
+                                <label>Вид привода:</label>
+                                <span class="radio" id="vytiazhnoy_privod_remen" onclick="toggleRadio(this, 'vytiazhnoy-privod')"></span> Ременной 
+                                <span class="radio" id="vytiazhnoy_privod_pryamoy" onclick="toggleRadio(this, 'vytiazhnoy-privod')" style="margin-left: 3px;"></span> Прямой
+                            </div>
+                            
+                            <div style="margin: 3px 0; padding-left: 8px; border-left: 2px solid #667eea;">
+                                <em style="font-size: 7pt; color: #666;">Если ременной:</em>
+                                <div class="field-row" style="margin-top: 2px;">
+                                    <label>Количество ремней:</label>
+                                    <input type="text" id="vytiazhnoy_belt_count">
+                                </div>
+                                <div class="field-row">
+                                    <label>Длина ремня:</label>
+                                    <input type="text" id="vytiazhnoy_belt_length">
+                                </div>
+                                <div class="field-row">
+                                    <label>Замена ремня:</label>
+                                    <span class="checkbox" id="vytiazhnoy_belt_replace_yes" onclick="toggleCheckbox(this)"></span> Да 
+                                    <span class="checkbox" id="vytiazhnoy_belt_replace_no" onclick="toggleCheckbox(this)" style="margin-left: 3px;"></span> Нет
+                                </div>
+                            </div>
+                            
+                            <div style="margin: 3px 0; padding-left: 8px; border-left: 2px solid #764ba2;">
+                                <em style="font-size: 7pt; color: #666;">Если прямой:</em>
+                                <div class="field-row" style="margin-top: 2px;">
+                                    <label>Кол-во подшипников:</label>
+                                    <input type="text" id="vytiazhnoy_bearing_count">
+                                </div>
+                                <div class="field-row">
+                                    <label>Тип подшипников:</label>
+                                    <input type="text" id="vytiazhnoy_bearing_type">
+                                </div>
+                                <div class="field-row">
+                                    <label>Размер подшипника:</label>
+                                    <input type="text" id="vytiazhnoy_bearing_size">
+                                </div>
+                                <div class="field-row">
+                                    <label>Посторонние звуки:</label>
+                                    <span class="checkbox" id="vytiazhnoy_noise_yes" onclick="toggleCheckbox(this)"></span> Да 
+                                    <span class="checkbox" id="vytiazhnoy_noise_no" onclick="toggleCheckbox(this)" style="margin-left: 3px;"></span> Нет
+                                </div>
+                                <div class="field-row">
+                                    <label>Биение:</label>
+                                    <span class="checkbox" id="vytiazhnoy_vibration_yes" onclick="toggleCheckbox(this)"></span> Да 
+                                    <span class="checkbox" id="vytiazhnoy_vibration_no" onclick="toggleCheckbox(this)" style="margin-left: 3px;"></span> Нет
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">ЧАСТОТНЫЙ ПРЕОБРАЗОВАТЕЛЬ</div>
+                    <table class="compact-table">
+                        <thead>
+                            <tr>
+                                <th>Параметр</th>
+                                <th>Приточный</th>
+                                <th>Вытяжной</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Модель</td>
+                                <td><input type="text" id="ch_pritochny_model" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                                <td><input type="text" id="ch_vytiazhnoy_model" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                            </tr>
+                            <tr>
+                                <td>Мощность, кВт</td>
+                                <td><input type="text" id="ch_pritochny_power" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                                <td><input type="text" id="ch_vytiazhnoy_power" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                            </tr>
+                            <tr>
+                                <td>Количество фаз</td>
+                                <td>
+                                    <span class="radio" id="ch_pritochny_phases_2" onclick="toggleRadio(this, 'ch-pri-1')"></span> 2 
+                                    <span class="radio" id="ch_pritochny_phases_3" onclick="toggleRadio(this, 'ch-pri-1')" style="margin-left: 3px;"></span> 3
+                                </td>
+                                <td>
+                                    <span class="radio" id="ch_vytiazhnoy_phases_2" onclick="toggleRadio(this, 'ch-vyt-1')"></span> 2 
+                                    <span class="radio" id="ch_vytiazhnoy_phases_3" onclick="toggleRadio(this, 'ch-vyt-1')" style="margin-left: 3px;"></span> 3
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Вид ввода</td>
+                                <td>
+                                    <span class="radio" id="ch_pritochny_input_top" onclick="toggleRadio(this, 'ch-pri-2')"></span> Верхний 
+                                    <span class="radio" id="ch_pritochny_input_bottom" onclick="toggleRadio(this, 'ch-pri-2')" style="margin-left: 2px;"></span> Нижний
+                                </td>
+                                <td>
+                                    <span class="radio" id="ch_vytiazhnoy_input_top" onclick="toggleRadio(this, 'ch-vyt-2')"></span> Верхний 
+                                    <span class="radio" id="ch_vytiazhnoy_input_bottom" onclick="toggleRadio(this, 'ch-vyt-2')" style="margin-left: 2px;"></span> Нижний
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">ЖАЛЮЗИ / ЗАСЛОНКИ</div>
+                    <div class="field-row">
+                        <label>Работоспособность привода:</label>
+                        <span class="checkbox" id="privod_work_yes" onclick="toggleCheckbox(this)"></span> Да 
+                        <span class="checkbox" id="privod_work_no" onclick="toggleCheckbox(this)" style="margin-left: 3px;"></span> Нет
+                    </div>
+                    <div class="field-row">
+                        <label>Наличие преднагрева фильтра:</label>
+                        <span class="checkbox" id="prednagrev_yes" onclick="toggleCheckbox(this)"></span> Да 
+                        <span class="checkbox" id="prednagrev_no" onclick="toggleCheckbox(this)" style="margin-left: 3px;"></span> Нет
+                    </div>
+                    <div class="field-row">
+                        <label>Количество электроприводов:</label>
+                        <input type="text" id="electroprivod_count">
+                    </div>
+                    <div class="field-row">
+                        <label>Заклинивание ламелей жалюзей:</label>
+                        <span class="checkbox" id="zaklin_yes" onclick="toggleCheckbox(this)"></span> Присутствует 
+                        <span class="checkbox" id="zaklin_no" onclick="toggleCheckbox(this)" style="margin-left: 3px;"></span> Отсутствует
+                    </div>
+                </div>
+                
+                <div class="page-number">1 / 4</div>
+            </div>
+        </div>
+
+        <!-- Страница 2 -->
+        <div class="page">
+            <div class="page-content">
+                <div class="section">
+                    <div class="section-title">КАЛОРИФЕРЫ</div>
+                    
+                    <div class="calorifier-block">
+                        <h4>ВОДЯНОЙ КАЛОРИФЕР</h4>
+                        <div style="margin: 6px 0;">
+                            <label style="font-weight: bold;">Степень загрязненности: <input type="text" id="water_calorifier_dirt" style="width: 45px; border: 2px solid #667eea; border-radius: 3px; padding: 2px;"> %</label>
+                        </div>
+                        <div>
+                            <label style="font-weight: 600; font-size: 8pt;">Описание загрязнения:</label>
+                            <div class="text-block" id="water_calorifier_dirt_desc" contenteditable="true" style="min-height: 35px;"></div>
+                        </div>
+                        
+                        <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #ddd;">
+                            <div class="field-row">
+                                <label>Теплоноситель:</label>
+                                <span class="radio" id="teplonositel_water" onclick="toggleRadio(this, 'teplonositel')"></span> Вода 
+                                <span class="radio" id="teplonositel_propilen" onclick="toggleRadio(this, 'teplonositel')" style="margin-left: 2px;"></span> Пропиленгликоль 
+                                <span class="radio" id="teplonositel_etilen" onclick="toggleRadio(this, 'teplonositel')" style="margin-left: 2px;"></span> Этиленгликоль
+                            </div>
+                            <div class="two-col">
+                                <div class="field-row">
+                                    <label>Темп. до, °C:</label>
+                                    <input type="text" id="temp_before">
+                                </div>
+                                <div class="field-row">
+                                    <label>Темп. после, °C:</label>
+                                    <input type="text" id="temp_after">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label>Давление в системе, бар:</label>
+                                <input type="text" id="pressure">
+                            </div>
+                            <div class="field-row">
+                                <label>Циркуляционный насос:</label>
+                                <span class="checkbox" id="nasos_ok" onclick="toggleCheckbox(this)"></span> Исправен 
+                                <span class="checkbox" id="nasos_bad" onclick="toggleCheckbox(this)" style="margin-left: 2px;"></span> Неисправен
+                            </div>
+                            <div class="field-row">
+                                <label>Размеры насоса (по шильду):</label>
+                                <input type="text" id="nasos_size">
+                            </div>
+                            <div class="field-row">
+                                <label>Тип клапана:</label>
+                                <span class="radio" id="klapan_type_3way" onclick="toggleRadio(this, 'klapan-tip')"></span> 3-х ходовой 
+                                <span class="radio" id="klapan_type_sedel" onclick="toggleRadio(this, 'klapan-tip')" style="margin-left: 2px;"></span> Седельный
+                            </div>
+                            <div class="field-row">
+                                <label>Байпас 3-х ходового:</label>
+                                <span class="checkbox" id="bypass_yes" onclick="toggleCheckbox(this)"></span> Есть 
+                                <span class="checkbox" id="bypass_no" onclick="toggleCheckbox(this)" style="margin-left: 2px;"></span> Нет
+                            </div>
+                            <div class="field-row">
+                                <label>Косой грязевой фильтр:</label>
+                                <span class="checkbox" id="filter_yes" onclick="toggleCheckbox(this)"></span> Есть 
+                                <span class="checkbox" id="filter_no" onclick="toggleCheckbox(this)" style="margin-left: 2px;"></span> Нет
+                            </div>
+                            <div class="field-row">
+                                <label>Размеры фильтра:</label>
+                                <input type="text" id="filter_size">
+                            </div>
+                            <div class="field-row">
+                                <label>Диаметр уплотнителя:</label>
+                                <input type="text" id="uplotnitel_size">
+                            </div>
+                            <div class="field-row">
+                                <label>Отсечные краны:</label>
+                                <span class="checkbox" id="krany_yes" onclick="toggleCheckbox(this)"></span> Есть 
+                                <span class="checkbox" id="krany_no" onclick="toggleCheckbox(this)" style="margin-left: 2px;"></span> Нет
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="calorifier-block" style="border-left-color: #dc3545;">
+                        <h4>ЭЛЕКТРИЧЕСКИЙ КАЛОРИФЕР</h4>
+                        <div style="margin: 6px 0;">
+                            <label style="font-weight: bold;">Степень загрязненности: <input type="text" id="electric_calorifier_dirt" style="width: 45px; border: 2px solid #dc3545; border-radius: 3px; padding: 2px;"> %</label>
+                        </div>
+                        <div>
+                            <label style="font-weight: 600; font-size: 8pt;">Описание загрязнения:</label>
+                            <div class="text-block" id="electric_calorifier_dirt_desc" contenteditable="true" style="min-height: 35px;"></div>
+                        </div>
+                        
+                        <div class="warning-box" style="margin-top: 8px;">
+                            <strong>ВАЖНО! МЕРЫ БЕЗОПАСНОСТИ:</strong><br>
+                            Перед вскрытием крышки контактных групп ОБЯЗАТЕЛЬНО убедиться, что питание с электрокалорифера СНЯТО!<br>
+                            Работы производить только в РЕЗИНОВЫХ ПЕРЧАТКАХ!
+                        </div>
+                        
+                        <div style="margin-top: 8px;">
+                            <div class="field-row">
+                                <label>Подгоревшие контакты:</label>
+                                <span class="checkbox" id="contacts_burn_yes" onclick="toggleCheckbox(this)"></span> Есть 
+                                <span class="checkbox" id="contacts_burn_no" onclick="toggleCheckbox(this)" style="margin-left: 2px;"></span> Нет
+                            </div>
+                            <div class="field-row">
+                                <label>Разболтанные соединения:</label>
+                                <span class="checkbox" id="loose_conn_yes" onclick="toggleCheckbox(this)"></span> Есть 
+                                <span class="checkbox" id="loose_conn_no" onclick="toggleCheckbox(this)" style="margin-left: 2px;"></span> Нет
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="page-number">2 / 4</div>
+            </div>
+        </div>
+
+        <!-- Страница 3 -->
+        <div class="page">
+            <div class="page-content">
+                <div class="section">
+                    <div class="section-title">РЕКУПЕРАТОРЫ</div>
+                    
+                    <div class="field-row">
+                        <label>Тип рекуператора:</label>
+                        <span class="radio" id="rekupe_type_plast" onclick="toggleRadio(this, 'rekupe-type')"></span> Пластинчатый 
+                        <span class="radio" id="rekupe_type_rotor" onclick="toggleRadio(this, 'rekupe-type')" style="margin-left: 3px;"></span> Роторный
+                    </div>
+                    
+                    <div style="margin: 8px 0;">
+                        <label style="font-weight: bold;">Степень загрязненности: <input type="text" id="rekupe_dirt" style="width: 45px; border: 2px solid #667eea; border-radius: 3px; padding: 2px;"> %</label>
+                    </div>
+                    
+                    <div class="sub-section">
+                        <div class="sub-section-title">Для роторного рекуператора:</div>
+                        <div class="field-row">
+                            <label>Состояние приводного ремня:</label>
+                            <input type="text" id="rotor_belt_condition">
+                        </div>
+                        <div class="field-row">
+                            <label>Длина ремня:</label>
+                            <input type="text" id="rotor_belt_length">
+                        </div>
+                        <div class="field-row">
+                            <label>Замена ремня:</label>
+                            <span class="checkbox" id="rotor_belt_replace_need" onclick="toggleCheckbox(this)"></span> Требуется 
+                            <span class="checkbox" id="rotor_belt_replace_no" onclick="toggleCheckbox(this)" style="margin-left: 2px;"></span> Не требуется
+                        </div>
+                        <div class="field-row">
+                            <label>Состояние двигателя привода:</label>
+                            <input type="text" id="rotor_motor_condition">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">ОХЛАЖДЕНИЕ</div>
+                    
+                    <div class="sub-section">
+                        <div class="sub-section-title">Испаритель (внутренний блок)</div>
+                        <div style="margin: 4px 0;">
+                            <label style="font-weight: bold;">Степень загрязненности испарителя: <input type="text" id="isp_dirt" style="width: 45px; border: 2px solid #667eea; border-radius: 3px; padding: 2px;"> %</label>
+                        </div>
+                        <div>
+                            <label style="font-weight: 600; font-size: 8pt;">Описание загрязнения:</label>
+                            <div class="text-block" id="isp_dirt_desc" contenteditable="true" style="min-height: 35px;"></div>
+                        </div>
+                        
+                        <div class="field-row" style="margin-top: 6px;">
+                            <label>Состояние ТРВ:</label>
+                            <input type="text" id="trv_condition">
+                        </div>
+                        <div class="field-row">
+                            <label>Состояние фильтра:</label>
+                            <input type="text" id="filter_condition">
+                        </div>
+                        <div class="field-row">
+                            <label>Соленоидный клапан (масляные пятна):</label>
+                            <span class="checkbox" id="solenoid_oil_yes" onclick="toggleCheckbox(this)"></span> Есть 
+                            <span class="checkbox" id="solenoid_oil_no" onclick="toggleCheckbox(this)" style="margin-left: 2px;"></span> Нет
+                        </div>
+                        
+                        <div style="margin-top: 6px;">
+                            <label style="font-weight: 600;">Смотровое стекло жидкостной трассы:</label>
+                            <div class="field-row" style="margin-left: 8px;">
+                                <label>Цвет индикатора:</label>
+                                <span class="radio" id="indicator_color_green" onclick="toggleRadio(this, 'indikator')"></span> Зеленый 
+                                <span class="radio" id="indicator_color_yellow" onclick="toggleRadio(this, 'indikator')" style="margin-left: 2px;"></span> Желтый 
+                                <span class="radio" id="indicator_color_white" onclick="toggleRadio(this, 'indikator')" style="margin-left: 2px;"></span> Белый/Мутный
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 6px;">
+                            <label style="font-weight: 600;">Поддон для конденсата:</label>
+                            <div class="field-row" style="margin-left: 8px;">
+                                <label>Нуждается в промывке/дезинфекции:</label>
+                                <span class="checkbox" id="poddon_clean_yes" onclick="toggleCheckbox(this)"></span> Да 
+                                <span class="checkbox" id="poddon_clean_no" onclick="toggleCheckbox(this)" style="margin-left: 2px;"></span> Нет
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 6px;">
+                            <label style="font-weight: 600;">Магистраль отвода конденсата:</label>
+                            <div class="field-row" style="margin-left: 8px;">
+                                <label>Нуждается в промывке/дезинфекции:</label>
+                                <span class="checkbox" id="magistral_clean_yes" onclick="toggleCheckbox(this)"></span> Да 
+                                <span class="checkbox" id="magistral_clean_no" onclick="toggleCheckbox(this)" style="margin-left: 2px;"></span> Нет
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="sub-section">
+                        <div class="sub-section-title">Наружный блок (ККБ)</div>
+                        <div class="field-row">
+                            <label>Количество вентиляторов:</label>
+                            <input type="text" id="kkb_fan_count">
+                        </div>
+                        <div class="field-row">
+                            <label>Вид блока:</label>
+                            <span class="radio" id="kkb_type_vert" onclick="toggleRadio(this, 'kk-type')"></span> Вертикальный 
+                            <span class="radio" id="kkb_type_goriz" onclick="toggleRadio(this, 'kk-type')" style="margin-left: 2px;"></span> Горизонтальный
+                        </div>
+                        <div class="field-row">
+                            <label>Количество фаз питания:</label>
+                            <span class="radio" id="kkb_phases_1" onclick="toggleRadio(this, 'kk-fazy')"></span> 1-фазный 
+                            <span class="radio" id="kkb_phases_3" onclick="toggleRadio(this, 'kk-fazy')" style="margin-left: 2px;"></span> 3-х фазный
+                        </div>
+                        <div class="field-row">
+                            <label>Количество фреона, кг:</label>
+                            <input type="text" id="freon_amount">
+                        </div>
+                        <div class="field-row">
+                            <label>Вид фреона:</label>
+                            <span class="radio" id="freon_type_r410a" onclick="toggleRadio(this, 'freon')"></span> R410A 
+                            <span class="radio" id="freon_type_r134a" onclick="toggleRadio(this, 'freon')" style="margin-left: 2px;"></span> R134a 
+                            <span class="radio" id="freon_type_r22" onclick="toggleRadio(this, 'freon')" style="margin-left: 2px;"></span> R22 
+                            <span class="radio" id="freon_type_other" onclick="toggleRadio(this, 'freon')" style="margin-left: 2px;"></span> Иной: <input type="text" id="freon_other" style="width: 50px;">
+                        </div>
+                        <div style="margin: 6px 0;">
+                            <label style="font-weight: bold;">Степень загрязненности конденсатора: <input type="text" id="kondensator_dirt" style="width: 45px; border: 2px solid #667eea; border-radius: 3px; padding: 2px;"> %</label>
+                            <div class="small-hint">радиатор наружного блока</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="page-number">3 / 4</div>
+            </div>
+        </div>
+
+        <!-- Страница 4 -->
+        <div class="page">
+            <div class="page-content">
+                <div class="section">
+                    <div class="section-title">АВТОМАТИКА И КОНТРОЛЬ</div>
+                    
+                    <div class="field-row">
+                        <label>Марка контроллера:</label>
+                        <input type="text" id="controller_brand">
+                    </div>
+                    <div class="field-row">
+                        <label>Наличие диспетчеризации:</label>
+                        <span class="checkbox" id="dispatch_yes" onclick="toggleCheckbox(this)"></span> Да 
+                        <span class="checkbox" id="dispatch_no" onclick="toggleCheckbox(this)" style="margin-left: 3px;"></span> Нет
+                    </div>
+                    
+                    <div style="margin-top: 8px;">
+                        <label style="font-weight: 600;">Коды неисправностей (аварий):</label>
+                        <div class="text-block" id="error_codes" contenteditable="true" style="min-height: 45px;"></div>
+                    </div>
+                    
+                    <table class="compact-table" style="margin-top: 8px;">
+                        <thead>
+                            <tr>
+                                <th>Параметр</th>
+                                <th>Уставка мин</th>
+                                <th>Фактическое</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Температура приточного, °C</td>
+                                <td><input type="text" id="temp_pritok_set" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                                <td><input type="text" id="temp_pritok_actual" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                            </tr>
+                            <tr>
+                                <td>Температура наружного, °C</td>
+                                <td>—</td>
+                                <td><input type="text" id="temp_outdoor" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                            </tr>
+                            <tr>
+                                <td>Температура обратной воды, °C</td>
+                                <td>—</td>
+                                <td><input type="text" id="temp_water_return" style="width: 100%; border: 1px solid #ddd; border-radius: 3px;"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">ВЫЯВЛЕННЫЕ ДЕФЕКТЫ И ЗАМЕЧАНИЯ</div>
+                    <div class="text-block" id="defects" contenteditable="true" style="min-height: 100px;"></div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">ЗАКЛЮЧЕНИЕ</div>
+                    
+                    <div style="margin-bottom: 8px;">
+                        <strong>Общее состояние:</strong>
+                        <div style="margin-top: 4px;">
+                            <span class="radio" id="overall_status_excellent" onclick="toggleRadio(this, 'status')"></span> Отличное 
+                            <span class="radio" id="overall_status_good" onclick="toggleRadio(this, 'status')" style="margin-left: 6px;"></span> Хорошее 
+                            <span class="radio" id="overall_status_satisfactory" onclick="toggleRadio(this, 'status')" style="margin-left: 6px;"></span> Удовлетворительное 
+                            <span class="radio" id="overall_status_repair" onclick="toggleRadio(this, 'status')" style="margin-left: 6px;"></span> Требует ремонта
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 8px;">
+                        <strong>Рекомендации:</strong>
+                        <div style="margin-top: 4px;">
+                            <span class="checkbox" id="rec_allow" onclick="toggleCheckbox(this)"></span> Допуск к эксплуатации<br>
+                            <span class="checkbox" id="rec_limit" onclick="toggleCheckbox(this)"></span> Эксплуатация с ограничениями<br>
+                            <span class="checkbox" id="rec_stop" onclick="toggleCheckbox(this)"></span> Остановка для ремонта
+                        </div>
+                    </div>
+
+                    <div class="field-row">
+                        <label>Следующая проверка:</label>
+                        <input type="text" id="next_check">
+                    </div>
+
+                    <div class="signature-area">
+                        <div class="signature-box">
+                            <strong>Исполнитель</strong>
+                            <div>Должность: <input type="text" id="exec_position" style="width: 60%; border: none; border-bottom: 2px solid #667eea;"></div>
+                            <div>Подпись: <div class="signature-line"></div></div>
+                            <div>Дата: <input type="text" id="exec_date" style="width: 60%; border: none; border-bottom: 2px solid #667eea;"></div>
+                        </div>
+                        <div class="signature-box">
+                            <strong>Представитель заказчика</strong>
+                            <div>Должность: <input type="text" id="client_position" style="width: 60%; border: none; border-bottom: 2px solid #667eea;"></div>
+                            <div>Подпись: <div class="signature-line"></div></div>
+                            <div>Дата: <input type="text" id="client_date" style="width: 60%; border: none; border-bottom: 2px solid #667eea;"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="page-number">4 / 4</div>
+            </div>
+        </div>
+    </form>
+
+    <script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx_x9GnrSwbahikWzrkl-kpxp2nm9sULSTrEgO2tW21jnRJMV6KKsUVbh4U-B99D7nvDw/exec';
+
+        function toggleCheckbox(element) {
+            element.classList.toggle('checked');
+        }
+        
+        function toggleRadio(element, groupName) {
+            const allRadios = document.querySelectorAll('.radio');
+            allRadios.forEach(radio => {
+                if (radio.getAttribute('onclick') && radio.getAttribute('onclick').includes(groupName)) {
+                    radio.classList.remove('checked');
+                }
+            });
+            element.classList.add('checked');
+        }
+        
+        function resetForm() {
+            if(confirm('Сбросить все отметки?')) {
+                document.querySelectorAll('.checkbox').forEach(cb => cb.classList.remove('checked'));
+                document.querySelectorAll('.radio').forEach(r => r.classList.remove('checked'));
+                document.querySelectorAll('input[type="text"]').forEach(input => input.value = '');
+                document.querySelectorAll('[contenteditable="true"]').forEach(el => el.innerHTML = '');
+            }
+        }
+
+        function showStatus(message, isError) {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = 'status-message ' + (isError ? 'status-error' : 'status-success');
+            statusEl.style.display = 'block';
+            setTimeout(() => statusEl.style.display = 'none', 5000);
+        }
+
+        function saveChecklist() {
+            const objectName = document.getElementById('objectName').value.trim();
+            if (!objectName) {
+                showStatus('❌ Укажите наименование объекта!', true);
+                document.getElementById('objectName').focus();
+                return;
+            }
+
+            const btn = document.getElementById('saveBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Отправка...';
+
+            const data = collectAllData();
+
+            sendToGoogleScript(data)
+                .then(() => {
+                    showStatus('✅ Сохранено успешно!');
+                    btn.disabled = false;
+                    btn.textContent = '💾 Сохранить на Диск';
+                })
+                .catch(error => {
+                    showStatus('❌ Ошибка: ' + error.message, true);
+                    btn.disabled = false;
+                    btn.textContent = '💾 Сохранить на Диск';
+                });
+        }
+
+        function collectAllData() {
+            const data = { objectName: document.getElementById('objectName').value, timestamp: new Date().toISOString() };
+            document.querySelectorAll('input[type="text"]').forEach(input => { if (input.id) data[input.id] = input.value; });
+            document.querySelectorAll('.checkbox.checked').forEach(cb => { if (cb.id) data[cb.id] = 'YES'; });
+            document.querySelectorAll('.radio.checked').forEach(radio => { if (radio.id) data[radio.id] = 'SELECTED'; });
+            document.querySelectorAll('[contenteditable="true"]').forEach(el => { if (el.id) data[el.id] = el.innerText; });
+            data.htmlContent = generateSimpleHTML(data);
+            return data;
+        }
+
+        function generateSimpleHTML(data) {
+            const get = (key) => data[key] || '-';
+            const check = (key) => data[key] === 'YES' ? 'ДА' : 'Нет';
+            
+            return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Акт: ${get('objectName')}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; color: #333; }
+        h1 { color: #1e3c72; border-bottom: 3px solid #667eea; padding-bottom: 10px; }
+        h2 { color: #667eea; margin-top: 30px; border-left: 4px solid #667eea; padding-left: 10px; }
+        .section { margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 8px; }
+        .field { margin: 8px 0; }
+        .label { font-weight: bold; color: #1e3c72; display: inline-block; min-width: 250px; }
+        .value { color: #333; }
+        .yes { color: #28a745; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #667eea; color: white; }
+        .header-info { background: #e3f2fd; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .timestamp { color: #999; font-size: 10pt; margin-top: 30px; border-top: 1px solid #ddd; padding-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Акт технической проверки</h1>
+    
+    <div class="header-info">
+        <p><strong>Объект:</strong> ${get('objectName')}</p>
+        <p><strong>Адрес:</strong> ${get('objectAddress')}</p>
+        <p><strong>Дата проверки:</strong> ${get('checkDate')}</p>
+        <p><strong>Исполнитель:</strong> ${get('executor')}</p>
+    </div>
+
+    <h2>📋 Общая информация</h2>
+    <div class="section">
+        <div class="field"><span class="label">Номер машины:</span> <span class="value">${get('machineId')}</span></div>
+        <div class="field"><span class="label">Модель:</span> <span class="value">${get('model')}</span></div>
+        <div class="field"><span class="label">Год ввода в экспл.:</span> <span class="value">${get('year')}</span></div>
+        <div class="field"><span class="label">Производительность:</span> <span class="value">${get('capacity')} м³/ч</span></div>
+        <div class="field"><span class="label">Место установки:</span> <span class="value">${get('location')}</span></div>
+    </div>
+
+    <h2>🔧 Фильтры</h2>
+    <div class="section">
+        <table>
+            <tr><th>№</th><th>Класс</th><th>Размеры</th><th>Дата установки</th><th>Замена</th></tr>
+            <tr><td>1</td><td>${get('filter1_class')}</td><td>${get('filter1_size')}</td><td>${get('filter1_date')}</td><td class="${data.filter1_replace === 'YES' ? 'yes' : ''}">${check('filter1_replace')}</td></tr>
+            <tr><td>2</td><td>${get('filter2_class')}</td><td>${get('filter2_size')}</td><td>${get('filter2_date')}</td><td class="${data.filter2_replace === 'YES' ? 'yes' : ''}">${check('filter2_replace')}</td></tr>
+            <tr><td>3</td><td>${get('filter3_class')}</td><td>${get('filter3_size')}</td><td>${get('filter3_date')}</td><td class="${data.filter3_replace === 'YES' ? 'yes' : ''}">${check('filter3_replace')}</td></tr>
+            <tr><td>4</td><td>${get('filter4_class')}</td><td>${get('filter4_size')}</td><td>${get('filter4_date')}</td><td class="${data.filter4_replace === 'YES' ? 'yes' : ''}">${check('filter4_replace')}</td></tr>
+        </table>
+    </div>
+
+    <h2>🌀 Вентиляторы</h2>
+    <div class="section">
+        <h3>Приточный</h3>
+        <div class="field"><span class="label">Привод:</span> <span class="value">${data.pritochny_privod_remen === 'SELECTED' ? 'Ременной' : (data.pritochny_privod_pryamoy === 'SELECTED' ? 'Прямой' : '-')}</span></div>
+        <div class="field"><span class="label">Кол-во ремней:</span> <span class="value">${get('pritochny_belt_count')}</span></div>
+        <div class="field"><span class="label">Длина ремня:</span> <span class="value">${get('pritochny_belt_length')}</span></div>
+        <div class="field"><span class="label">Замена ремня:</span> <span class="${data.pritochny_belt_replace_yes === 'YES' ? 'yes' : ''}">${check('pritochny_belt_replace_yes')}</span></div>
+        <div class="field"><span class="label">Кол-во подшипников:</span> <span class="value">${get('pritochny_bearing_count')}</span></div>
+        <div class="field"><span class="label">Тип подшипников:</span> <span class="value">${get('pritochny_bearing_type')}</span></div>
+        <div class="field"><span class="label">Размер подшипника:</span> <span class="value">${get('pritochny_bearing_size')}</span></div>
+        <div class="field"><span class="label">Посторонние звуки:</span> <span class="${data.pritochny_noise_yes === 'YES' ? 'yes' : ''}">${check('pritochny_noise_yes')}</span></div>
+        <div class="field"><span class="label">Биение:</span> <span class="${data.pritochny_vibration_yes === 'YES' ? 'yes' : ''}">${check('pritochny_vibration_yes')}</span></div>
+        
+        <h3>Вытяжной</h3>
+        <div class="field"><span class="label">Привод:</span> <span class="value">${data.vytiazhnoy_privod_remen === 'SELECTED' ? 'Ременной' : (data.vytiazhnoy_privod_pryamoy === 'SELECTED' ? 'Прямой' : '-')}</span></div>
+        <div class="field"><span class="label">Кол-во ремней:</span> <span class="value">${get('vytiazhnoy_belt_count')}</span></div>
+        <div class="field"><span class="label">Длина ремня:</span> <span class="value">${get('vytiazhnoy_belt_length')}</span></div>
+        <div class="field"><span class="label">Замена ремня:</span> <span class="${data.vytiazhnoy_belt_replace_yes === 'YES' ? 'yes' : ''}">${check('vytiazhnoy_belt_replace_yes')}</span></div>
+        <div class="field"><span class="label">Кол-во подшипников:</span> <span class="value">${get('vytiazhnoy_bearing_count')}</span></div>
+        <div class="field"><span class="label">Тип подшипников:</span> <span class="value">${get('vytiazhnoy_bearing_type')}</span></div>
+        <div class="field"><span class="label">Размер подшипника:</span> <span class="value">${get('vytiazhnoy_bearing_size')}</span></div>
+        <div class="field"><span class="label">Посторонние звуки:</span> <span class="${data.vytiazhnoy_noise_yes === 'YES' ? 'yes' : ''}">${check('vytiazhnoy_noise_yes')}</span></div>
+        <div class="field"><span class="label">Биение:</span> <span class="${data.vytiazhnoy_vibration_yes === 'YES' ? 'yes' : ''}">${check('vytiazhnoy_vibration_yes')}</span></div>
+    </div>
+
+    <h2>⚡ Частотный преобразователь</h2>
+    <div class="section">
+        <table>
+            <tr><th>Параметр</th><th>Приточный</th><th>Вытяжной</th></tr>
+            <tr><td>Модель</td><td>${get('ch_pritochny_model')}</td><td>${get('ch_vytiazhnoy_model')}</td></tr>
+            <tr><td>Мощность</td><td>${get('ch_pritochny_power')} кВт</td><td>${get('ch_vytiazhnoy_power')} кВт</td></tr>
+            <tr><td>Фазы</td><td>${data.ch_pritochny_phases_2 === 'SELECTED' ? '2' : (data.ch_pritochny_phases_3 === 'SELECTED' ? '3' : '-')}</td><td>${data.ch_vytiazhnoy_phases_2 === 'SELECTED' ? '2' : (data.ch_vytiazhnoy_phases_3 === 'SELECTED' ? '3' : '-')}</td></tr>
+            <tr><td>Вид ввода</td><td>${data.ch_pritochny_input_top === 'SELECTED' ? 'Верхний' : (data.ch_pritochny_input_bottom === 'SELECTED' ? 'Нижний' : '-')}</td><td>${data.ch_vytiazhnoy_input_top === 'SELECTED' ? 'Верхний' : (data.ch_vytiazhnoy_input_bottom === 'SELECTED' ? 'Нижний' : '-')}</td></tr>
+        </table>
+    </div>
+
+    <h2>🚪 Жалюзи / Заслонки</h2>
+    <div class="section">
+        <div class="field"><span class="label">Привод работает:</span> <span class="${data.privod_work_yes === 'YES' ? 'yes' : ''}">${check('privod_work_yes')}</span></div>
+        <div class="field"><span class="label">Преднагрев фильтра:</span> <span class="${data.prednagrev_yes === 'YES' ? 'yes' : ''}">${check('prednagrev_yes')}</span></div>
+        <div class="field"><span class="label">Кол-во электроприводов:</span> <span class="value">${get('electroprivod_count')}</span></div>
+        <div class="field"><span class="label">Заклинивание ламелей:</span> <span class="${data.zaklin_yes === 'YES' ? 'yes' : ''}">${check('zaklin_yes')}</span></div>
+    </div>
+
+    <h2>🔥 Калориферы</h2>
+    <div class="section">
+        <h3>Водяной</h3>
+        <div class="field"><span class="label">Загрязненность:</span> <span class="value">${get('water_calorifier_dirt')}%</span></div>
+        <div class="field"><span class="label">Описание:</span> <span class="value">${get('water_calorifier_dirt_desc')}</span></div>
+        <div class="field"><span class="label">Теплоноситель:</span> <span class="value">${data.teplonositel_water === 'SELECTED' ? 'Вода' : (data.teplonositel_propilen === 'SELECTED' ? 'Пропиленгликоль' : (data.teplonositel_etilen === 'SELECTED' ? 'Этиленгликоль' : '-'))}</span></div>
+        <div class="field"><span class="label">Темп. до:</span> <span class="value">${get('temp_before')}°C</span></div>
+        <div class="field"><span class="label">Темп. после:</span> <span class="value">${get('temp_after')}°C</span></div>
+        <div class="field"><span class="label">Давление:</span> <span class="value">${get('pressure')} бар</span></div>
+        <div class="field"><span class="label">Насос исправен:</span> <span class="${data.nasos_ok === 'YES' ? 'yes' : ''}">${check('nasos_ok')}</span></div>
+        <div class="field"><span class="label">Размеры насоса:</span> <span class="value">${get('nasos_size')}</span></div>
+        <div class="field"><span class="label">Тип клапана:</span> <span class="value">${data.klapan_type_3way === 'SELECTED' ? '3-х ходовой' : (data.klapan_type_sedel === 'SELECTED' ? 'Седельный' : '-')}</span></div>
+        <div class="field"><span class="label">Байпас:</span> <span class="${data.bypass_yes === 'YES' ? 'yes' : ''}">${check('bypass_yes')}</span></div>
+        <div class="field"><span class="label">Грязевой фильтр:</span> <span class="${data.filter_yes === 'YES' ? 'yes' : ''}">${check('filter_yes')}</span></div>
+        <div class="field"><span class="label">Размеры фильтра:</span> <span class="value">${get('filter_size')}</span></div>
+        <div class="field"><span class="label">Диаметр уплотнителя:</span> <span class="value">${get('uplotnitel_size')}</span></div>
+        <div class="field"><span class="label">Отсечные краны:</span> <span class="${data.krany_yes === 'YES' ? 'yes' : ''}">${check('krany_yes')}</span></div>
+        
+        <h3>Электрический</h3>
+        <div class="field"><span class="label">Загрязненность:</span> <span class="value">${get('electric_calorifier_dirt')}%</span></div>
+        <div class="field"><span class="label">Описание:</span> <span class="value">${get('electric_calorifier_dirt_desc')}</span></div>
+        <div class="field"><span class="label">Подгоревшие контакты:</span> <span class="${data.contacts_burn_yes === 'YES' ? 'yes' : ''}">${check('contacts_burn_yes')}</span></div>
+        <div class="field"><span class="label">Разболтанные соединения:</span> <span class="${data.loose_conn_yes === 'YES' ? 'yes' : ''}">${check('loose_conn_yes')}</span></div>
+    </div>
+
+    <h2>🔄 Рекуператоры</h2>
+    <div class="section">
+        <div class="field"><span class="label">Тип:</span> <span class="value">${data.rekupe_type_plast === 'SELECTED' ? 'Пластинчатый' : (data.rekupe_type_rotor === 'SELECTED' ? 'Роторный' : '-')}</span></div>
+        <div class="field"><span class="label">Загрязненность:</span> <span class="value">${get('rekupe_dirt')}%</span></div>
+        <div class="field"><span class="label">Состояние ремня:</span> <span class="value">${get('rotor_belt_condition')}</span></div>
+        <div class="field"><span class="label">Длина ремня:</span> <span class="value">${get('rotor_belt_length')}</span></div>
+        <div class="field"><span class="label">Замена ремня:</span> <span class="${data.rotor_belt_replace_need === 'YES' ? 'yes' : ''}">${check('rotor_belt_replace_need')}</span></div>
+        <div class="field"><span class="label">Состояние двигателя:</span> <span class="value">${get('rotor_motor_condition')}</span></div>
+    </div>
+
+    <h2>❄️ Охлаждение</h2>
+    <div class="section">
+        <h3>Испаритель</h3>
+        <div class="field"><span class="label">Загрязненность:</span> <span class="value">${get('isp_dirt')}%</span></div>
+        <div class="field"><span class="label">Описание:</span> <span class="value">${get('isp_dirt_desc')}</span></div>
+        <div class="field"><span class="label">Состояние ТРВ:</span> <span class="value">${get('trv_condition')}</span></div>
+        <div class="field"><span class="label">Состояние фильтра:</span> <span class="value">${get('filter_condition')}</span></div>
+        <div class="field"><span class="label">Масляные пятна на соленоиде:</span> <span class="${data.solenoid_oil_yes === 'YES' ? 'yes' : ''}">${check('solenoid_oil_yes')}</span></div>
+        <div class="field"><span class="label">Цвет индикатора:</span> <span class="value">${data.indicator_color_green === 'SELECTED' ? 'Зеленый' : (data.indicator_color_yellow === 'SELECTED' ? 'Желтый' : (data.indicator_color_white === 'SELECTED' ? 'Белый/Мутный' : '-'))}</span></div>
+        <div class="field"><span class="label">Поддон нуждается в чистке:</span> <span class="${data.poddon_clean_yes === 'YES' ? 'yes' : ''}">${check('poddon_clean_yes')}</span></div>
+        <div class="field"><span class="label">Магистраль нуждается в чистке:</span> <span class="${data.magistral_clean_yes === 'YES' ? 'yes' : ''}">${check('magistral_clean_yes')}</span></div>
+        
+        <h3>Наружный блок (ККБ)</h3>
+        <div class="field"><span class="label">Кол-во вентиляторов:</span> <span class="value">${get('kkb_fan_count')}</span></div>
+        <div class="field"><span class="label">Вид блока:</span> <span class="value">${data.kkb_type_vert === 'SELECTED' ? 'Вертикальный' : (data.kkb_type_goriz === 'SELECTED' ? 'Горизонтальный' : '-')}</span></div>
+        <div class="field"><span class="label">Фазы питания:</span> <span class="value">${data.kkb_phases_1 === 'SELECTED' ? '1-фазный' : (data.kkb_phases_3 === 'SELECTED' ? '3-х фазный' : '-')}</span></div>
+        <div class="field"><span class="label">Кол-во фреона:</span> <span class="value">${get('freon_amount')} кг</span></div>
+        <div class="field"><span class="label">Вид фреона:</span> <span class="value">${data.freon_type_r410a === 'SELECTED' ? 'R410A' : (data.freon_type_r134a === 'SELECTED' ? 'R134a' : (data.freon_type_r22 === 'SELECTED' ? 'R22' : get('freon_other')))}</span></div>
+        <div class="field"><span class="label">Загрязненность конденсатора:</span> <span class="value">${get('kondensator_dirt')}%</span></div>
+    </div>
+
+    <h2>🎛️ Автоматика и контроль</h2>
+    <div class="section">
+        <div class="field"><span class="label">Марка контроллера:</span> <span class="value">${get('controller_brand')}</span></div>
+        <div class="field"><span class="label">Диспетчеризация:</span> <span class="${data.dispatch_yes === 'YES' ? 'yes' : ''}">${check('dispatch_yes')}</span></div>
+        <div class="field"><span class="label">Коды ошибок:</span> <span class="value">${get('error_codes')}</span></div>
+        <table>
+            <tr><th>Параметр</th><th>Уставка</th><th>Фактическое</th></tr>
+            <tr><td>Температура приточного</td><td>${get('temp_pritok_set')}°C</td><td>${get('temp_pritok_actual')}°C</td></tr>
+            <tr><td>Температура наружного</td><td>—</td><td>${get('temp_outdoor')}°C</td></tr>
+            <tr><td>Температура обратной воды</td><td>—</td><td>${get('temp_water_return')}°C</td></tr>
+        </table>
+    </div>
+
+    <h2>⚠️ Выявленные дефекты</h2>
+    <div class="section">
+        <div class="field">${get('defects')}</div>
+    </div>
+
+    <h2>✅ Заключение</h2>
+    <div class="section">
+        <div class="field"><span class="label">Общее состояние:</span> <span class="value">${data.overall_status_excellent === 'SELECTED' ? 'Отличное' : (data.overall_status_good === 'SELECTED' ? 'Хорошее' : (data.overall_status_satisfactory === 'SELECTED' ? 'Удовлетворительное' : (data.overall_status_repair === 'SELECTED' ? 'Требует ремонта' : '-')))}</span></div>
+        <div class="field"><span class="label">Рекомендации:</span></div>
+        <div style="margin-left: 20px;">
+            <div class="field">• Допуск к эксплуатации: <span class="${data.rec_allow === 'YES' ? 'yes' : ''}">${check('rec_allow')}</span></div>
+            <div class="field">• Эксплуатация с ограничениями: <span class="${data.rec_limit === 'YES' ? 'yes' : ''}">${check('rec_limit')}</span></div>
+            <div class="field">• Остановка для ремонта: <span class="${data.rec_stop === 'YES' ? 'yes' : ''}">${check('rec_stop')}</span></div>
+        </div>
+        <div class="field"><span class="label">Следующая проверка:</span> <span class="value">${get('next_check')}</span></div>
+    </div>
+
+    <h2>📝 Подписи</h2>
+    <div class="section">
+        <div class="field"><span class="label">Исполнитель:</span> <span class="value">${get('exec_position')}, ${get('exec_date')}</span></div>
+        <div class="field"><span class="label">Представитель заказчика:</span> <span class="value">${get('client_position')}, ${get('client_date')}</span></div>
+    </div>
+
+    <div class="timestamp">Сформировано: ${new Date().toLocaleString('ru-RU')}</div>
+</body>
+</html>`;
+        }
+
+        function sendToGoogleScript(data) {
+            return new Promise((resolve, reject) => {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = SCRIPT_URL;
+                form.target = 'hidden-iframe';
+                form.style.display = 'none';
+
+                const addField = (name, value) => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = name;
+                    input.value = typeof value === 'object' ? JSON.stringify(value) : value;
+                    form.appendChild(input);
+                };
+
+                Object.keys(data).forEach(key => addField(key, data[key]));
+
+                let iframe = document.getElementById('hidden-iframe');
+                if (!iframe) {
+                    iframe = document.createElement('iframe');
+                    iframe.name = 'hidden-iframe';
+                    iframe.id = 'hidden-iframe';
+                    iframe.style.display = 'none';
+                    document.body.appendChild(iframe);
+                }
+
+                iframe.onload = function() {
+                    try {
+                        const responseText = iframe.contentDocument.body.innerText;
+                        const result = JSON.parse(responseText);
+                        if (result.result === 'success') resolve({ fileName: data.objectName });
+                        else reject(new Error(result.error || 'Ошибка сервера'));
+                    } catch (e) {
+                        resolve({ fileName: data.objectName });
+                    }
+                    document.body.removeChild(form);
+                };
+
+                iframe.onerror = () => {
+                    reject(new Error('Ошибка сети'));
+                    document.body.removeChild(form);
+                };
+
+                document.body.appendChild(form);
+                form.submit();
+            });
+        }
+
+        // Инициализация для iOS
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.checkbox').forEach(cb => {
+                cb.addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    toggleCheckbox(this);
+                }, {passive: false});
+            });
+            
+            document.querySelectorAll('.radio').forEach(radio => {
+                radio.addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    const groupName = this.getAttribute('onclick').match(/'([^']+)'/)[1];
+                    toggleRadio(this, groupName);
+                }, {passive: false});
+            });
+        });
+    </script>
+</body>
+</html>
